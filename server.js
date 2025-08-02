@@ -1,46 +1,25 @@
-import { createServer } from "node:http";
-import fs from "node:fs";
+import express from "express";
 import path from "node:path";
 
-const server = createServer();
+const PORT = 8080;
+const app = express();
 
-server.on("request", (req, res) => {
-  let fileName = "";
-  const contentType = "text/html";
-
-  switch (req.url) {
-    case "/":
-    case "/index":
-      fileName = "index.html";
-      break;
-    case "/about":
-      fileName = "about.html";
-      break;
-    case "/contact-me":
-      fileName = "contact-me.html";
-      break;
-    default:
-      fileName = "404.html";
-      res.statusCode = 404;
-      break;
-  }
-
-  fs.readFile(
-    path.join(process.cwd(), "/pages/", fileName),
-    { encoding: "utf8" },
-    (err, data) => {
-      if (err) {
-        console.error(err);
-        return;
-      }
-      res.writeHead(fileName === "404.html" ? 404 : 200, {
-        "content-type": contentType,
-      });
-      res.end(data);
-    },
-  );
+app.route("/").get((req, res) => {
+  res.sendFile(path.join(process.cwd(), "/pages/index.html"));
 });
 
-server.listen(8000, "localhost", () => {
-  console.log(`Server started at localhost:8000`);
+app.route("/about").get((req, res) => {
+  res.sendFile(path.join(process.cwd(), "/pages/about.html"));
+});
+
+app.route("/contact-me").get((req, res) => {
+  res.sendFile(path.join(process.cwd(), "/pages/contact-me.html"));
+});
+
+app.use((req, res, next) => {
+  res.status(404).sendFile(path.join(process.cwd(), "/pages/404.html"));
+});
+
+app.listen(PORT, () => {
+  console.log(`Server started at localhost:${PORT}`);
 });
